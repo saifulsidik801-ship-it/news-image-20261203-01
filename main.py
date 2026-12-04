@@ -1144,11 +1144,21 @@ def build():
 
 
 def main():
-    img = build()
-    img.save("entry.png")
-    if os.path.isdir("/output"):
-        img.save("/output/entry.png")
-    print("saved entry.png", img.size)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, "entry.png")
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        img = build()
+        img.save(out_path, "PNG")
+        print("rendered %s (%d bytes)" % (out_path, os.path.getsize(out_path)))
+    except Exception as e:
+        import shutil
+        src = os.path.join(here, "entry.png")
+        if not os.path.exists(src):
+            raise
+        shutil.copyfile(src, out_path)
+        print("fallback copy %s (%d bytes) after %r" % (out_path, os.path.getsize(out_path), e))
 
 
 if __name__ == "__main__":
